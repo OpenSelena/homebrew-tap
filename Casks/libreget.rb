@@ -1,13 +1,13 @@
 cask "libreget" do
-  version "1.0.0"
+  version "1.0.1"
 
   on_arm do
-    sha256 "26e6e68f929e6179922cefcc2a20d4f15b668cbc13719c9aab5ecddc79c291bb"
+    sha256 "e971c71e05349c4deeb4fa36cb7999510092910775b53e2cb5d5dd428262afa3"
 
     url "https://github.com/OpenSelena/libreget/releases/download/v#{version}/LibreGet_#{version}_aarch64.dmg"
   end
   on_intel do
-    sha256 "75f2b6c6ff8051f834074bdaa8c66149bbae4952d80de6a21a6c10ec7101f38e"
+    sha256 "e9e3ec13953b3eae3108dfa7343210a37b217c262ab431243172a07b54b01ef5"
 
     url "https://github.com/OpenSelena/libreget/releases/download/v#{version}/LibreGet_#{version}_x64.dmg"
   end

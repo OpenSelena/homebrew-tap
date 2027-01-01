@@ -6,7 +6,7 @@ class OpenNami < Formula
   license "MIT"
 
   livecheck do
-    url :homepage
+    url :stable
     strategy :github_latest
   end
 
@@ -23,6 +23,6 @@ class OpenNami < Formula
   end
 
   test do
-    assert_match "Open Nami", shell_output("#{bin}/open-nami --help")
+    assert_match version.to_s, shell_output("#{bin}/open-nami --version")
   end
 end

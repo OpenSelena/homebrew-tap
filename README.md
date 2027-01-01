@@ -4,11 +4,11 @@ Homebrew tap for [LibreGet](https://github.com/OpenSelena/libreget), [Open Omni]
 
 ## Packages
 
-| Package | Type | Platforms | Install note |
+| Package | Type | Platforms | Notes |
 | :--- | :--- | :--- | :--- |
 | [LibreGet](https://github.com/OpenSelena/libreget) | Cask | macOS | Desktop app (`LibreGet.app`) |
-| [Open Omni](https://github.com/OpenSelena/open-omni) | Formula | macOS, Linux | Prebuilt binary; aliases `openomni`, `omni`, `oo` |
-| [Open Nami](https://github.com/OpenSelena/open-nami) | Formula | macOS, Linux | Built from source with Rust; aliases `opennami`, `nami`, `on` |
+| [Open Omni](https://github.com/OpenSelena/open-omni) | Formula | macOS, Linux | Prebuilt binary; also runs as `openomni`, `omni`, `oo` |
+| [Open Nami](https://github.com/OpenSelena/open-nami) | Formula | macOS, Linux | Built from source with Rust; also runs as `opennami`, `nami`, `on` |
 
 ## Install
 
@@ -60,10 +60,19 @@ brew untap OpenSelena/tap
 
 Legacy `omniget` cask installs rename to `libreget` via [cask_renames.json](cask_renames.json).
 
-## Sync and checks
+## Maintaining
 
-- [sync.yml](.github/workflows/sync.yml) runs [scripts/sync_tap.py](scripts/sync_tap.py) every 15 minutes, on `workflow_dispatch`, and on `repository_dispatch` (`release-published`). It checks GitHub Releases for `OpenSelena/open-nami`, `OpenSelena/open-omni`, and `OpenSelena/libreget`, then updates manifests and SHA-256 digests.
-- [tests.yml](.github/workflows/tests.yml) runs `ruby -c` and verifies download URLs, SHA-256 digests, and `cask_renames.json` on pushes and pull requests to `main`.
+[tests.yml](.github/workflows/tests.yml) runs `brew test-bot` on macOS and Linux. Pushes to `main` check style and audit the tap; pull requests also build and test changed formulae.
+
+After an upstream release, check for outdated packages and open a bump pull request:
+
+```sh
+brew livecheck --tap=OpenSelena/tap
+brew bump-formula-pr --version=<version> OpenSelena/tap/open-nami
+brew bump-cask-pr --version=<version> OpenSelena/tap/libreget
+```
+
+Update [Formula/open-omni.rb](Formula/open-omni.rb) by hand: change the version in all four URLs and copy each SHA-256 from the matching `.sha256` release asset. `brew bump-formula-pr` does not support its per-platform URLs.
 
 ## Troubleshooting
 

@@ -1,17 +1,11 @@
 cask "libreget" do
+  arch arm: "aarch64", intel: "x64"
+
   version "1.0.2"
+  sha256 arm:   "12f61d378072b475451704160b02c65f3a2e28b0ee41963e3301fdc0cbd83020",
+         intel: "1efdbb3fdf1aabed38e69cb9f9dc755eda1e478864bdebfd39d6cbe5642c1072"
 
-  on_arm do
-    sha256 "12f61d378072b475451704160b02c65f3a2e28b0ee41963e3301fdc0cbd83020"
-
-    url "https://github.com/OpenSelena/libreget/releases/download/v#{version}/LibreGet_#{version}_aarch64.dmg"
-  end
-  on_intel do
-    sha256 "1efdbb3fdf1aabed38e69cb9f9dc755eda1e478864bdebfd39d6cbe5642c1072"
-
-    url "https://github.com/OpenSelena/libreget/releases/download/v#{version}/LibreGet_#{version}_x64.dmg"
-  end
-
+  url "https://github.com/OpenSelena/libreget/releases/download/v#{version}/LibreGet_#{version}_#{arch}.dmg"
   name "LibreGet"
   desc "Universal media downloader and tool hub"
   homepage "https://github.com/OpenSelena/libreget"
@@ -21,6 +15,7 @@ cask "libreget" do
     strategy :github_latest
   end
 
+  auto_updates true
   depends_on :macos
 
   app "LibreGet.app"

@@ -17,19 +17,24 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 
-TARGETS: list[dict[str, str]] = [
+TARGETS: list[dict[str, Any]] = [
     {
         "name": "open-nami",
-        "kind": "npm",
+        "kind": "github_source",
         "path": "Formula/open-nami.rb",
-        "package": "open-nami",
+        "repo": "OpenSelena/open-nami",
     },
     {
         "name": "open-omni",
-        "kind": "github_formula",
+        "kind": "github_binary_formula",
         "path": "Formula/open-omni.rb",
         "repo": "OpenSelena/open-omni",
-        "asset_suffix": ".tgz",
+        "assets": {
+            ("macos", "arm"): "macos-arm64.tar.gz",
+            ("macos", "intel"): "macos-x86_64.tar.gz",
+            ("linux", "arm"): "linux-aarch64.tar.gz",
+            ("linux", "intel"): "linux-x86_64.tar.gz",
+        },
     },
     {
         "name": "libreget",
@@ -132,7 +137,26 @@ def replace_arch_block(text: str, arch: str, sha: str, url: str) -> str:
     )
 
 
-def template_cask_url(url: str, tag: str, version: str) -> str:
+def replace_os_arch_block(text: str, os_name: str, arch: str, url: str, sha: str) -> str:
+    """Update url and sha256 inside an on_<os>/on_<arch> block preserving stanza order."""
+    os_pattern = rf'(on_{os_name} do\b.*?^  end\b)'
+    os_match = re.search(os_pattern, text, flags=re.MULTILINE | re.DOTALL)
+    if not os_match:
+        raise ValueError(f"Could not locate on_{os_name} block in formula")
+    arch_pattern = rf'(on_{arch} do\s*\n\s*url ")([^"]+)("\s*\n\s*sha256 ")([a-fA-F0-9]{{64}})(")'
+    os_body = os_match.group(1)
+    arch_match = re.search(arch_pattern, os_body)
+    if not arch_match:
+        raise ValueError(f"Could not locate on_{os_name}/on_{arch} block in formula")
+    updated_body = (
+        os_body[: arch_match.start()]
+        + f"{arch_match.group(1)}{url}{arch_match.group(3)}{sha}{arch_match.group(5)}"
+        + os_body[arch_match.end() :]
+    )
+    return text[: os_match.start()] + updated_body + text[os_match.end() :]
+
+
+def template_version_url(url: str, tag: str, version: str) -> str:
     """Replace concrete release tag/version segments with Homebrew #{version} placeholders."""
     templated = url
     if tag == f"v{version}":
@@ -154,14 +178,18 @@ def find_asset_url(assets: list[dict[str, Any]], suffix: str) -> str | None:
     return None
 
 
-def sync_formula(target: dict[str, str], force: bool = False) -> bool:
-    """Sync a npm or GitHub tarball formula. Returns True if file contents changed."""
+def sync_formula(target: dict[str, Any], force: bool = False) -> bool:
+    """Sync a npm, GitHub source, or GitHub tarball formula. Returns True if file contents changed."""
     fpath = ROOT / target["path"]
     content = fpath.read_text(encoding="utf-8")
 
     if target["kind"] == "npm":
         data = http_get_json(f"https://registry.npmjs.org/{target['package']}/latest")
         next_url = str(data["dist"]["tarball"])
+    elif target["kind"] == "github_source":
+        release = fetch_github_latest_release(target["repo"])
+        tag = str(release["tag_name"])
+        next_url = f"https://github.com/{target['repo']}/archive/refs/tags/{tag}.tar.gz"
     else:
         release = fetch_github_latest_release(target["repo"])
         next_url = find_asset_url(release.get("assets", []), target["asset_suffix"])
@@ -196,7 +224,54 @@ def sync_formula(target: dict[str, str], force: bool = False) -> bool:
     return True
 
 
-def sync_cask(target: dict[str, str], force: bool = False) -> bool:
+def sync_binary_formula(target: dict[str, Any], force: bool = False) -> bool:
+    """Sync a multi-platform prebuilt tarball formula from GitHub Releases."""
+    fpath = ROOT / target["path"]
+    content = fpath.read_text(encoding="utf-8")
+
+    release = fetch_github_latest_release(target["repo"])
+    tag = str(release["tag_name"])
+    version = tag.removeprefix("v")
+    assets = release.get("assets", [])
+
+    resolved_urls: dict[tuple[str, str], tuple[str, str]] = {}
+    for key, suffix in target["assets"].items():
+        asset_url = find_asset_url(assets, suffix)
+        if not asset_url:
+            print(f"[SKIP] {target['name']}: release {tag} missing {suffix} asset")
+            return False
+        resolved_urls[key] = (asset_url, template_version_url(asset_url, tag, version))
+
+    cur_ver_match = re.search(r'^\s*version "([^"]+)"', content, flags=re.MULTILINE)
+    cur_ver = cur_ver_match.group(1) if cur_ver_match else ""
+    if (
+        cur_ver == version
+        and all(tpl in content for _, tpl in resolved_urls.values())
+        and not force
+    ):
+        print(f"[OK] {target['name']}: already at {version}")
+        return False
+
+    updated = replace_first(
+        r'^(\s*version )"[^"]+"',
+        rf'\1"{version}"',
+        content,
+        f"{target['name']} version",
+    )
+    for (os_name, arch), (raw_url, tpl_url) in resolved_urls.items():
+        sha = sha256_url(raw_url)
+        updated = replace_os_arch_block(updated, os_name, arch, tpl_url, sha)
+
+    if updated == content:
+        print(f"[OK] {target['name']}: unchanged")
+        return False
+
+    fpath.write_text(updated, encoding="utf-8")
+    print(f"[UPDATED] {target['name']} -> {version}")
+    return True
+
+
+def sync_cask(target: dict[str, Any], force: bool = False) -> bool:
     """Sync an arm64 + x64 DMG cask from GitHub Releases. Returns True if changed."""
     fpath = ROOT / target["path"]
     content = fpath.read_text(encoding="utf-8")
@@ -212,8 +287,8 @@ def sync_cask(target: dict[str, str], force: bool = False) -> bool:
         print(f"[SKIP] {target['name']}: release {tag} missing arm or intel DMG asset")
         return False
 
-    arm_tpl = template_cask_url(arm_url, tag, version)
-    intel_tpl = template_cask_url(intel_url, tag, version)
+    arm_tpl = template_version_url(arm_url, tag, version)
+    intel_tpl = template_version_url(intel_url, tag, version)
 
     cur_ver_match = re.search(r'^\s*version "([^"]+)"', content, flags=re.MULTILINE)
     cur_ver = cur_ver_match.group(1) if cur_ver_match else ""
@@ -318,6 +393,8 @@ def main() -> int:
         for target in selected:
             if target["kind"] == "github_cask":
                 changed = sync_cask(target, force=args.force) or changed
+            elif target["kind"] == "github_binary_formula":
+                changed = sync_binary_formula(target, force=args.force) or changed
             else:
                 changed = sync_formula(target, force=args.force) or changed
         print(f"Sync complete (changed={changed}).")

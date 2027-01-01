@@ -99,7 +99,7 @@ Legacy `omniget` cask installs migrate to `libreget` via [cask_renames.json](cas
 
 ## <img src="https://api.iconify.design/ph/arrows-clockwise.svg?color=%232AA845" width="22" height="22" align="absmiddle" alt="Sync" />&nbsp;Automated sync and validation
 
-- **[Sync Upstream Packages](.github/workflows/sync.yml)**: Polls npm (`open-nami`) and GitHub Releases (`OpenSelena/open-omni`, `OpenSelena/libreget`) every 15 minutes (`schedule`), on manual `workflow_dispatch`, or on `repository_dispatch` (`release-published`), recomputing SHA-256 checksums via [sync_tap.py](scripts/sync_tap.py).
+- **[Sync Upstream Packages](.github/workflows/sync.yml)**: Polls GitHub Releases (`OpenSelena/open-nami`, `OpenSelena/open-omni`, `OpenSelena/libreget`) every 15 minutes (`schedule`), on manual `workflow_dispatch`, or on `repository_dispatch` (`release-published`), recomputing SHA-256 checksums via [sync_tap.py](scripts/sync_tap.py).
 - **[Tap Audit & Validation](.github/workflows/tests.yml)**: Runs `ruby -c` and verifies every download URL and SHA-256 digest on pushes and pull requests.
 
 ---

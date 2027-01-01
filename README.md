@@ -7,12 +7,14 @@ Homebrew tap for [LibreGet](https://github.com/OpenSelena/libreget), [Open Omni]
 | Package | Type | Platforms | Notes |
 | :--- | :--- | :--- | :--- |
 | [LibreGet](https://github.com/OpenSelena/libreget) | Cask | macOS | Desktop app (`LibreGet.app`) |
+| [LibreGet CLI](https://github.com/OpenSelena/libreget) | Formula | macOS, Linux x86_64 | Prebuilt binary; also runs as `libreget` |
 | [Open Omni](https://github.com/OpenSelena/open-omni) | Formula | macOS, Linux | Prebuilt binary; also runs as `openomni`, `omni`, `oo` |
 | [Open Nami](https://github.com/OpenSelena/open-nami) | Formula | macOS, Linux | Built from source with Rust; also runs as `opennami`, `nami`, `on` |
 
 ## Install
 
 ```sh
+brew install OpenSelena/tap/libreget-cli
 brew install OpenSelena/tap/open-omni
 brew install OpenSelena/tap/open-nami
 brew install --cask OpenSelena/tap/libreget
@@ -22,7 +24,7 @@ Or tap first:
 
 ```sh
 brew tap OpenSelena/tap
-brew install open-omni open-nami
+brew install libreget-cli open-omni open-nami
 brew install --cask libreget
 ```
 
@@ -30,6 +32,7 @@ Or add to a `Brewfile`:
 
 ```ruby
 tap "OpenSelena/tap"
+brew "libreget-cli"
 brew "open-omni"
 brew "open-nami"
 cask "libreget"
@@ -42,6 +45,7 @@ If Homebrew requires explicit trust for third-party taps:
 ```sh
 brew trust --tap OpenSelena/tap
 # Or per package:
+brew trust --formula OpenSelena/tap/libreget-cli
 brew trust --formula OpenSelena/tap/open-nami
 brew trust --cask OpenSelena/tap/libreget
 ```
@@ -50,10 +54,10 @@ brew trust --cask OpenSelena/tap/libreget
 
 ```sh
 brew update
-brew upgrade open-omni open-nami
+brew upgrade libreget-cli open-omni open-nami
 brew upgrade --cask libreget
 
-brew uninstall open-omni open-nami
+brew uninstall libreget-cli open-omni open-nami
 brew uninstall --cask libreget
 brew untap OpenSelena/tap
 ```
@@ -72,7 +76,7 @@ brew bump-formula-pr --version=<version> OpenSelena/tap/open-nami
 brew bump-cask-pr --version=<version> OpenSelena/tap/libreget
 ```
 
-Update [Formula/open-omni.rb](Formula/open-omni.rb) by hand: change the version in all four URLs and copy each SHA-256 from the matching `.sha256` release asset. `brew bump-formula-pr` does not support its per-platform URLs.
+Update [Formula/open-omni.rb](Formula/open-omni.rb) and [Formula/libreget-cli.rb](Formula/libreget-cli.rb) by hand: change the version in each platform URL and update the SHA-256 digests from the release assets. `brew bump-formula-pr` does not support their per-platform URLs.
 
 ## Troubleshooting
 

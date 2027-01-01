@@ -23,6 +23,13 @@ class LibregetCli < Formula
   end
 
   on_linux do
+    on_arm do
+      url "https://github.com/OpenSelena/libreget/archive/refs/tags/v1.0.2.tar.gz"
+      sha256 "91bbb6690d8e3531d4cbaa3373cb76598079785a86155959447491aa70949d36"
+      depends_on "pkgconf" => :build
+      depends_on "rust" => :build
+      depends_on "openssl@3"
+    end
     on_intel do
       url "https://github.com/OpenSelena/libreget/releases/download/v1.0.2/libreget-cli-1.0.2-x86_64-unknown-linux-gnu.tar.gz"
       sha256 "55376a04e1e37e06843e683a3764d289ccadbb3b3d93446440ed0b34f9ed7148"
@@ -30,7 +37,11 @@ class LibregetCli < Formula
   end
 
   def install
-    bin.install "libreget-cli"
+    if OS.linux? && Hardware::CPU.arm?
+      system "cargo", "install", *std_cargo_args(path: "src-tauri/libreget-cli")
+    else
+      bin.install "libreget-cli"
+    end
     bin.install_symlink bin/"libreget-cli" => "libreget"
   end
 

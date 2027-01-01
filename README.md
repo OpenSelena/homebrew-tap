@@ -7,7 +7,7 @@ Homebrew tap for [LibreGet](https://github.com/OpenSelena/libreget), [Open Omni]
 | Package | Type | Platforms | Notes |
 | :--- | :--- | :--- | :--- |
 | [LibreGet](https://github.com/OpenSelena/libreget) | Cask | macOS | Desktop app (`LibreGet.app`) |
-| [LibreGet CLI](https://github.com/OpenSelena/libreget) | Formula | macOS, Linux x86_64 | Prebuilt binary; also runs as `libreget` |
+| [LibreGet CLI](https://github.com/OpenSelena/libreget) | Formula | macOS, Linux | Prebuilt binary (Linux arm64 builds from source with Rust); also runs as `libreget` |
 | [Open Omni](https://github.com/OpenSelena/open-omni) | Formula | macOS, Linux | Prebuilt binary; also runs as `openomni`, `omni`, `oo` |
 | [Open Nami](https://github.com/OpenSelena/open-nami) | Formula | macOS, Linux | Built from source with Rust; also runs as `opennami`, `nami`, `on` |
 
